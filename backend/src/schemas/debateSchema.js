@@ -14,8 +14,8 @@ export const ALLOWED_FALLACIES = [
 ];
 
 export const debateTurnRequestSchema = z.object({
-  sessionId: z.string().min(1, 'Session ID is required'),
-  topic: z.string().trim().min(5, 'Topic must be at least 5 characters'),
+  sessionId: z.string().min(1, 'Session ID is required').max(100, 'Session ID is too long'),
+  topic: z.string().trim().min(5, 'Topic must be at least 5 characters').max(300, 'Topic cannot exceed 300 characters'),
   userStance: z.enum(['FOR', 'AGAINST'], {
     errorMap: () => ({ message: 'userStance must be FOR or AGAINST' })
   }),
@@ -29,14 +29,14 @@ export const debateTurnRequestSchema = z.object({
   transcript: z.array(
     z.object({
       role: z.enum(['user', 'ai']),
-      content: z.string().min(1)
-    })
-  ).max(20, 'Transcript is too long'),
+      content: z.string().min(1).max(2500, 'Transcript entry exceeds maximum length')
+    }).strict()
+  ).max(12, 'Transcript is too long'),
   latestArgument: z.string().trim()
     .min(10, 'Argument must be at least 10 characters')
     .max(1500, 'Argument cannot exceed 1500 characters'),
   language: z.enum(['en', 'te', 'hi', 'English', 'Telugu', 'Hindi']).optional().default('en')
-}).refine(
+}).strict().refine(
   (data) => data.userStance !== data.aiStance,
   {
     message: 'Opponent stance (aiStance) must be the exact inverse of userStance',

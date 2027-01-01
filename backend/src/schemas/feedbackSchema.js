@@ -2,17 +2,17 @@ import { z } from 'zod';
 import { ALLOWED_FALLACIES } from './debateSchema.js';
 
 export const feedbackRequestSchema = z.object({
-  sessionId: z.string().optional(),
-  topic: z.string().trim().min(5, 'Topic must be at least 5 characters'),
+  sessionId: z.string().max(100, 'Session ID is too long').optional(),
+  topic: z.string().trim().min(5, 'Topic must be at least 5 characters').max(300, 'Topic cannot exceed 300 characters'),
   userStance: z.enum(['FOR', 'AGAINST']),
   transcript: z.array(
     z.object({
       role: z.enum(['user', 'ai']),
-      content: z.string().min(1)
-    })
-  ).min(1, 'Transcript cannot be empty for feedback analysis'),
+      content: z.string().min(1).max(2500, 'Transcript entry exceeds maximum length')
+    }).strict()
+  ).min(1, 'Transcript cannot be empty for feedback analysis').max(14, 'Transcript is too long'),
   language: z.enum(['en', 'te', 'hi']).optional().default('en')
-});
+}).strict();
 
 export const feedbackOutputSchema = z.object({
   overallScore: z.number().int().min(1).max(100),

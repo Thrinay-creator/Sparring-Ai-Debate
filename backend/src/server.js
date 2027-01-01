@@ -12,15 +12,17 @@ dotenv.config();
 
 export const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const isDevOrTest = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 const ALLOWED_ORIGINS = new Set([
   CLIENT_URL,
   'https://sparring-ai-debate.vercel.app',
   ...(process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
     : []),
-  ...(process.env.NODE_ENV !== 'production'
+  ...(isDevOrTest
     ? ['http://localhost:5173', 'http://127.0.0.1:5173']
     : [])
 ]);
@@ -33,12 +35,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// CORS configuration (strict origin allowlist — no wildcard *.vercel.app / *.netlify.app)
+// CORS configuration (strict origin allowlist — never falls back to wildcard)
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (like curl, server-to-server, mobile apps)
     if (!origin) return callback(null, true);
-    if (ALLOWED_ORIGINS.has(origin) || process.env.NODE_ENV !== 'production') {
+    if (ALLOWED_ORIGINS.has(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS policy does not allow access from ${origin}`));
@@ -46,8 +48,8 @@ app.use(cors({
   credentials: true
 }));
 
-// Body parser
-app.use(express.json({ limit: '1mb' }));
+// Body parser with tight payload cap
+app.use(express.json({ limit: '100kb' }));
 
 // Rate limiter on /api
 app.use('/api', apiRateLimiter);
