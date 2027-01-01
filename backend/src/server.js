@@ -11,22 +11,34 @@ import { errorHandler } from './middleware/errorHandler.js';
 dotenv.config();
 
 export const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const ALLOWED_ORIGINS = new Set([
+  CLIENT_URL,
+  'https://sparring-ai-debate.vercel.app',
+  ...(process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : []),
+  ...(process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:5173', 'http://127.0.0.1:5173']
+    : [])
+]);
 
-// CORS configuration
+// Security headers for API responses
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// CORS configuration (strict origin allowlist — no wildcard *.vercel.app / *.netlify.app)
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, server-to-server)
+    // Allow requests with no origin (like curl, server-to-server, mobile apps)
     if (!origin) return callback(null, true);
-    if (
-      origin === CLIENT_URL ||
-      origin === 'http://localhost:5173' ||
-      origin === 'http://127.0.0.1:5173' ||
-      origin.endsWith('.vercel.app') ||
-      origin.endsWith('.netlify.app') ||
-      process.env.NODE_ENV !== 'production'
-    ) {
+    if (ALLOWED_ORIGINS.has(origin) || process.env.NODE_ENV !== 'production') {
       return callback(null, true);
     }
     return callback(new Error(`CORS policy does not allow access from ${origin}`));
