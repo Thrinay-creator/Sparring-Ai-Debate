@@ -12,15 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem('sparring_theme') || 'dark';
-          var isDark = t === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : (t === 'dark');
-          document.documentElement.setAttribute('data-theme', isDark ? 'chamber' : 'chamber-light');
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body class="bg-[#050507] text-[#F5F5F7] font-sans min-h-screen antialiased selection:bg-[#7C3AED]/30 selection:text-[#F5F5F7]">
     <div id="root"></div>
