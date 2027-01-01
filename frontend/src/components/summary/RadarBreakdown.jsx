@@ -36,7 +36,7 @@ export default function RadarBreakdown({ feedback }) {
         {/* Recharts Radar Chart */}
         <div className="h-64 sm:h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={chartData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+            <RadarChart data={chartData} margin={{ top: 24, right: 56, bottom: 24, left: 56 }}>
               <PolarGrid stroke="var(--chamber-border, #28303B)" strokeDasharray="3 3" />
               <PolarAngleAxis
                 dataKey="metric"

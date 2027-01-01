@@ -113,12 +113,13 @@ export default function SignupPage({ onNavigate, onSuccess }) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
+            <label htmlFor="signup-name" className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
               Name
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-chamber-muted absolute left-3 top-3" />
               <input
+                id="signup-name"
                 type="text"
                 required
                 value={name}
@@ -129,12 +130,13 @@ export default function SignupPage({ onNavigate, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
+            <label htmlFor="signup-email" className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
               {t('auth.email')}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-chamber-muted absolute left-3 top-3" />
               <input
+                id="signup-email"
                 type="email"
                 required
                 value={email}
@@ -145,12 +147,13 @@ export default function SignupPage({ onNavigate, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
+            <label htmlFor="signup-password" className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
               {t('auth.password')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-chamber-muted absolute left-3 top-3" />
               <input
+                id="signup-password"
                 type="password"
                 required
                 value={password}
@@ -178,12 +181,13 @@ export default function SignupPage({ onNavigate, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
+            <label htmlFor="signup-confirm-password" className="text-xs font-semibold uppercase tracking-wider text-chamber-muted block">
               {t('auth.confirmPassword')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-chamber-muted absolute left-3 top-3" />
               <input
+                id="signup-confirm-password"
                 type="password"
                 required
                 value={confirmPassword}
@@ -196,7 +200,7 @@ export default function SignupPage({ onNavigate, onSuccess }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 px-4 rounded-md bg-chamber-amber hover:bg-amber-500 text-[#11141A] font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-40 shadow-sm"
+            className="w-full py-2.5 px-4 rounded-md bg-chamber-amber hover:bg-amber-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-40 shadow-sm"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>{isSubmitting ? 'Creating account...' : t('auth.signupBtn')}</span>

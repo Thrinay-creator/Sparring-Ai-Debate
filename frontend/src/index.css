@@ -221,7 +221,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 [data-theme="chamber-light"] .text-\[\#71717A\],
 [data-theme="chamber-light"] .text-\[\#52525B\],
 [data-theme="chamber-light"] .text-zinc-500 {
-  color: #858C98 !important;
+  color: #5F6673 !important;
+}
+
+/* Cyan accents in light mode need darker teal-700 for WCAG contrast */
+[data-theme="chamber-light"] .text-\[\#22D3EE\],
+[data-theme="chamber-light"] .text-\[\#67E8F9\],
+[data-theme="chamber-light"] .text-cyan-400 {
+  color: #0E7490 !important;
 }
 
 /* Inputs & Textareas */

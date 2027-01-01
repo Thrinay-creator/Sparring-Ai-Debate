@@ -8,7 +8,7 @@ export default function DebateHistorySection({ onNavigate, isAuthenticated }) {
   const sampleDebates = [
     {
       topic: "AI & Higher Education",
-      stance: t('debate.against') || "AGAINST",
+      stance: t('setup.against') || "AGAINST",
       rounds: "8 ROUNDS",
       metricName: t('landing.visual.strength'),
       metricValue: "86%",
@@ -18,7 +18,7 @@ export default function DebateHistorySection({ onNavigate, isAuthenticated }) {
     },
     {
       topic: "Social Media Age Restraints",
-      stance: t('debate.for') || "FOR",
+      stance: t('setup.for') || "FOR",
       rounds: "6 ROUNDS",
       metricName: t('landing.visual.rebuttal'),
       metricValue: "91%",
@@ -28,7 +28,7 @@ export default function DebateHistorySection({ onNavigate, isAuthenticated }) {
     },
     {
       topic: "Remote Work & Global Labor",
-      stance: t('debate.for') || "FOR",
+      stance: t('setup.for') || "FOR",
       rounds: "6 ROUNDS",
       metricName: t('landing.visual.evidence'),
       metricValue: "82%",

@@ -11,7 +11,7 @@ export default function ScoreCard({ session, feedback, onNewDebate, onOpenSettin
     <div className="bg-chamber-surface border border-chamber-border rounded-lg p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
       {/* Top Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-chamber-amber/10 border border-chamber-amber/30 text-xs font-semibold text-chamber-amber mb-2">
             <CheckCircle className="w-3.5 h-3.5" />
             <span>{t('summary.completeBadge')}</span>
@@ -30,7 +30,7 @@ export default function ScoreCard({ session, feedback, onNewDebate, onOpenSettin
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-center">
+        <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
           {onOpenSettings && (
             <button
               type="button"
@@ -47,7 +47,7 @@ export default function ScoreCard({ session, feedback, onNewDebate, onOpenSettin
           <button
             type="button"
             onClick={onNewDebate}
-            className="px-4 py-2.5 rounded-md bg-chamber-amber hover:bg-amber-500 text-[#11141A] font-semibold text-xs flex items-center gap-2 transition-colors shrink-0 shadow-sm"
+            className="px-4 py-2.5 rounded-md bg-chamber-amber hover:bg-amber-500 text-white font-semibold text-xs flex items-center gap-2 transition-colors shrink-0 whitespace-nowrap shadow-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{t('summary.startNew')}</span>

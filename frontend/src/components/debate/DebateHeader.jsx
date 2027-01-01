@@ -42,7 +42,9 @@ export default function DebateHeader({
 
   const DiffIcon = DIFFICULTY_ICONS[session.difficulty] || Flame;
   const userTurnsCount = session.transcript.filter(t => t.role === 'user').length;
-  const canFinish = userTurnsCount > 0 && !isThinking && !isFinishing;
+  const aiTurnsCount = session.transcript.filter(t => t.role === 'ai').length;
+  const completedRounds = Math.min(userTurnsCount, aiTurnsCount);
+  const canFinish = completedRounds > 0 && !isThinking && !isFinishing;
   const displayTopic = getLocalizedTopic(session.topic, language);
   const diffLabel = t(`difficulties.${session.difficulty}.label`) || session.difficulty;
   const userStanceLabel = session.userStance === 'FOR' ? t('setup.for') : t('setup.against');
@@ -58,7 +60,7 @@ export default function DebateHeader({
   };
 
   const handleFinishClick = () => {
-    if (userTurnsCount <= 2) {
+    if (completedRounds <= 2) {
       setShowConfirmModal(true);
     } else {
       onFinishDebate();
@@ -71,6 +73,7 @@ export default function DebateHeader({
   };
 
   return (
+    <>
     <header className="border-b border-chamber-border bg-[#161B22]/90 backdrop-blur-md sticky top-0 z-30 px-4 py-3">
       <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Left: Brand & Topic Info */}
@@ -84,11 +87,11 @@ export default function DebateHeader({
             >
               <span>{t('brand')}</span>
             </button>
-            <span className="text-xs px-2 py-0.5 rounded bg-chamber-surface border border-chamber-border font-mono text-chamber-amber flex items-center gap-1">
-              <DiffIcon className="w-3 h-3" />
+            <span className="text-xs px-2 py-0.5 rounded bg-chamber-surface border border-chamber-border font-mono text-chamber-amber flex items-center gap-1 whitespace-nowrap shrink-0">
+              <DiffIcon className="w-3 h-3 shrink-0" />
               {diffLabel}
             </span>
-            <span className="text-xs font-mono text-chamber-muted px-2 py-0.5 rounded bg-chamber-surface border border-chamber-border">
+            <span className="text-xs font-mono text-chamber-muted px-2 py-0.5 rounded bg-chamber-surface border border-chamber-border whitespace-nowrap shrink-0">
               {t('round')} {Math.min(session.round || 1, 6)} {t('of')} 6
             </span>
           </div>
@@ -184,18 +187,19 @@ export default function DebateHeader({
             type="button"
             onClick={handleFinishClick}
             disabled={!canFinish}
-            className={`px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
               canFinish
                 ? 'bg-chamber-surface border border-chamber-border hover:border-chamber-amber hover:text-chamber-amber text-chamber-text shadow-sm'
-                : 'bg-chamber-surface/50 border border-chamber-border/40 text-chamber-muted/40 cursor-not-allowed'
+                : 'bg-chamber-surface/50 border border-chamber-border/40 text-chamber-muted/60 cursor-not-allowed'
             }`}
             title={canFinish ? t('debate.concludeTooltip') : t('debate.concludeDisabledTooltip')}
           >
-            <Flag className="w-3.5 h-3.5" />
+            <Flag className="w-3.5 h-3.5 shrink-0" />
             <span>{t('debate.finishDebate')}</span>
           </button>
         </div>
       </div>
+    </header>
 
       {/* Early Finish Confirmation Modal */}
       {showConfirmModal && (
@@ -208,7 +212,7 @@ export default function DebateHeader({
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-chamber-muted leading-relaxed">
-              {t('debate.finishDesc', { rounds: userTurnsCount })}
+              {t('debate.finishDesc', { rounds: completedRounds })}
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -221,7 +225,7 @@ export default function DebateHeader({
               <button
                 type="button"
                 onClick={confirmFinish}
-                className="px-4 py-2 rounded text-xs font-medium bg-chamber-amber text-[#11141A] font-semibold hover:bg-amber-400 transition-colors"
+                className="px-4 py-2 rounded text-xs font-semibold bg-chamber-amber text-white hover:bg-amber-500 transition-colors"
               >
                 {t('debate.concludeReport')}
               </button>
@@ -265,6 +269,6 @@ export default function DebateHeader({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

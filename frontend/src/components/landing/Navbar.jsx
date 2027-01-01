@@ -31,7 +31,9 @@ export default function Navbar({ onStartDebating, onNavigate, theme, onToggleThe
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#050507]/80 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/20 py-3'
+          ? theme === 'light'
+            ? 'bg-[#F7F7F5]/95 backdrop-blur-md border-b border-[#E4E6EA] shadow-sm py-3'
+            : 'bg-[#050507]/80 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/20 py-3'
           : 'bg-transparent border-b border-transparent py-5'
       }`}
     >
@@ -60,7 +62,7 @@ export default function Navbar({ onStartDebating, onNavigate, theme, onToggleThe
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-[#A1A1AA]">
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium tracking-wide text-[#A1A1AA] whitespace-nowrap">
             <a
               href="#debate-demo"
               onClick={(e) => handleNavClick(e, 'debate-demo')}
@@ -99,7 +101,7 @@ export default function Navbar({ onStartDebating, onNavigate, theme, onToggleThe
           </nav>
 
           {/* Right Action Controls */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0 whitespace-nowrap">
             {/* Language Selector Dropdown */}
             <div className="relative">
               <button
@@ -184,7 +186,7 @@ export default function Navbar({ onStartDebating, onNavigate, theme, onToggleThe
           </div>
 
           {/* Mobile Hamburger Button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             <button
               type="button"
               onClick={onStartDebating}
@@ -205,7 +207,7 @@ export default function Navbar({ onStartDebating, onNavigate, theme, onToggleThe
 
         {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden mt-3 pt-3 pb-4 border-t border-white/[0.08] space-y-3 bg-[#08080B]/95 rounded-lg p-4 backdrop-blur-xl animate-message-in">
+          <div className="lg:hidden mt-3 pt-3 pb-4 border-t border-white/[0.08] space-y-3 bg-[#08080B]/95 rounded-lg p-4 backdrop-blur-xl animate-message-in">
             <div className="flex flex-col space-y-2.5 text-sm text-[#A1A1AA]">
               <a
                 href="#debate-demo"

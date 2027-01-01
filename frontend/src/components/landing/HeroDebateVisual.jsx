@@ -11,8 +11,8 @@ export default function HeroDebateVisual() {
   const debateRounds = [
     {
       motion: t('landing.visual.motion1'),
-      userStance: t('debate.for') || "FOR",
-      aiStance: t('debate.against') || "AGAINST",
+      userStance: t('setup.for') || "FOR",
+      aiStance: t('setup.against') || "AGAINST",
       userArg: t('landing.visual.userArg1'),
       aiCounter: t('landing.visual.aiCounter1'),
       metrics: { strength: 86, evidence: 78, rebuttal: 91 },
@@ -20,8 +20,8 @@ export default function HeroDebateVisual() {
     },
     {
       motion: t('landing.visual.motion2'),
-      userStance: t('debate.for') || "FOR",
-      aiStance: t('debate.against') || "AGAINST",
+      userStance: t('setup.for') || "FOR",
+      aiStance: t('setup.against') || "AGAINST",
       userArg: t('landing.visual.userArg2'),
       aiCounter: t('landing.visual.aiCounter2'),
       metrics: { strength: 89, evidence: 82, rebuttal: 88 },

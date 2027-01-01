@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Compass, ArrowRight, Sparkles, Filter } from 'lucide-react';
 import { useLanguage } from '../../i18n';
+import { getLocalizedTopic } from '../../data/topics';
 
 export default function TopicExplorer({ onStartDebateWithTopic }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('ALL');
 
   const categories = ['ALL', 'TECHNOLOGY', 'SOCIETY', 'EDUCATION', 'BUSINESS', 'ETHICS'];
@@ -89,7 +90,7 @@ export default function TopicExplorer({ onStartDebateWithTopic }) {
                   : 'bg-white/[0.02] text-[#71717A] hover:text-[#A1A1AA] border border-white/[0.05]'
               }`}
             >
-              {cat === 'ALL' ? t('landing.topics.all') : cat}
+              {cat === 'ALL' ? t('landing.topics.all') : (t(`landing.topics.categories.${cat}`) || cat)}
             </button>
           ))}
         </div>
@@ -105,7 +106,7 @@ export default function TopicExplorer({ onStartDebateWithTopic }) {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#A78BFA] bg-purple-950/60 px-2 py-0.5 rounded border border-purple-800/40">
-                    {topic.category}
+                    {t(`landing.topics.categories.${topic.category}`) || topic.category}
                   </span>
                   <span className="font-mono text-[10px] text-[#71717A]">
                     {topic.complexity} INTENSITY
@@ -113,7 +114,7 @@ export default function TopicExplorer({ onStartDebateWithTopic }) {
                 </div>
 
                 <h3 className="text-base font-bold text-[#F5F5F7] group-hover:text-white transition-colors leading-snug mb-3">
-                  "{topic.title}"
+                  "{getLocalizedTopic(topic.title, language)}"
                 </h3>
 
                 <span className="font-mono text-[11px] text-[#71717A] block mb-6">

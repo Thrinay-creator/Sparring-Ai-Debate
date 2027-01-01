@@ -334,6 +334,13 @@ export default {
       title: "\"Explore the battlegrounds.\"",
       subtitle: "Choose a controversial premise, take a stand, and test your defense against our AI adversary.",
       all: "ALL",
+      categories: {
+        TECHNOLOGY: "TECHNOLOGY",
+        SOCIETY: "SOCIETY",
+        EDUCATION: "EDUCATION",
+        BUSINESS: "BUSINESS",
+        ETHICS: "ETHICS"
+      },
       rounds: "6 ROUNDS",
       challengeMotion: "Challenge this motion"
     },
