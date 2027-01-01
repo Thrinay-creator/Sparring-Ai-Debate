@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase, isMockModeActive } from '../services/supabase';
+import { validateEmail, validateName, validatePassword } from '../utils/validation';
+import { authRateLimiter } from '../utils/rateLimiter';
 
 const AuthContext = createContext(null);
 
@@ -105,6 +107,23 @@ export function AuthProvider({ children }) {
   // Email / Password Login
   const login = useCallback(async (email, password) => {
     setError(null);
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setError(emailCheck.error);
+      return { success: false, error: emailCheck.error };
+    }
+    if (!password) {
+      const msg = 'Please enter your password.';
+      setError(msg);
+      return { success: false, error: msg };
+    }
+
+    const rateStatus = authRateLimiter.consume('login');
+    if (!rateStatus.allowed) {
+      setError(rateStatus.error);
+      return { success: false, error: rateStatus.error };
+    }
+
     try {
       const { data, error: loginError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -119,6 +138,7 @@ export function AuthProvider({ children }) {
         return { success: false, error: msg };
       }
 
+      authRateLimiter.reset('login');
       setCurrentUser(data.user);
       setAuthStatus('authenticated');
       return { success: true, user: data.user };
@@ -132,13 +152,35 @@ export function AuthProvider({ children }) {
   // Email / Password Signup with full_name metadata
   const signup = useCallback(async (email, password, fullName = '') => {
     setError(null);
+    const nameCheck = validateName(fullName);
+    if (!nameCheck.valid) {
+      setError(nameCheck.error);
+      return { success: false, error: nameCheck.error };
+    }
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setError(emailCheck.error);
+      return { success: false, error: emailCheck.error };
+    }
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      setError(passwordCheck.error);
+      return { success: false, error: passwordCheck.error };
+    }
+
+    const rateStatus = authRateLimiter.consume('signup');
+    if (!rateStatus.allowed) {
+      setError(rateStatus.error);
+      return { success: false, error: rateStatus.error };
+    }
+
     try {
       const { data, error: signupError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           data: {
-            full_name: fullName.trim() || email.split('@')[0]
+            full_name: fullName.trim()
           }
         }
       });
@@ -147,6 +189,8 @@ export function AuthProvider({ children }) {
         setError(signupError.message || 'Could not create account.');
         return { success: false, error: signupError.message };
       }
+
+      authRateLimiter.reset('signup');
 
       // If user requires email confirmation
       if (data.user && !data.session) {
@@ -171,6 +215,18 @@ export function AuthProvider({ children }) {
   // Forgot Password: Send reset email
   const sendPasswordReset = useCallback(async (email) => {
     setError(null);
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setError(emailCheck.error);
+      return { success: false, error: emailCheck.error };
+    }
+
+    const rateStatus = authRateLimiter.consume('reset');
+    if (!rateStatus.allowed) {
+      setError(rateStatus.error);
+      return { success: false, error: rateStatus.error };
+    }
+
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/reset-password`
@@ -192,6 +248,11 @@ export function AuthProvider({ children }) {
   // Update Password (during recovery)
   const updatePassword = useCallback(async (newPassword) => {
     setError(null);
+    const passwordCheck = validatePassword(newPassword);
+    if (!passwordCheck.valid) {
+      setError(passwordCheck.error);
+      return { success: false, error: passwordCheck.error };
+    }
     try {
       const { data, error: updateError } = await supabase.auth.updateUser({
         password: newPassword

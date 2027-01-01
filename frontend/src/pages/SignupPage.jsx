@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n';
-import { UserPlus, ArrowLeft, AlertCircle, Sparkles, Mail, Lock, User } from 'lucide-react';
+import { validateName, validateEmail, validatePassword } from '../utils/validation';
+import { UserPlus, ArrowLeft, AlertCircle, Sparkles, Mail, Lock, User, Check, X } from 'lucide-react';
 
 export default function SignupPage({ onNavigate, onSuccess }) {
   const { signup, continueAsGuest, error: authError, clearError } = useAuth();
@@ -15,29 +16,28 @@ export default function SignupPage({ onNavigate, onSuccess }) {
   const [confirmationNotice, setConfirmationNotice] = useState(null);
   const [localError, setLocalError] = useState(null);
 
+  const passwordValidation = validatePassword(password);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     clearError();
     setLocalError(null);
     setConfirmationNotice(null);
 
-    if (!name.trim()) {
-      setLocalError('Please enter your name.');
+    const nameCheck = validateName(name);
+    if (!nameCheck.valid) {
+      setLocalError(nameCheck.error);
       return;
     }
 
-    if (!email.trim() || !email.includes('@')) {
-      setLocalError('Please enter a valid email address.');
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setLocalError(emailCheck.error);
       return;
     }
 
-    if (!password) {
-      setLocalError('Please enter a password.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters long.');
+    if (!passwordValidation.valid) {
+      setLocalError(passwordValidation.error);
       return;
     }
 
@@ -158,6 +158,23 @@ export default function SignupPage({ onNavigate, onSuccess }) {
                 className="w-full pl-9 pr-3 py-2 bg-chamber-surfaceAlt border border-chamber-border rounded-md text-sm text-chamber-text placeholder-chamber-muted focus:outline-none focus:border-chamber-amber"
               />
             </div>
+            {password.length > 0 && (
+              <ul className="grid grid-cols-2 gap-1 pt-1.5 text-[11px] text-chamber-muted">
+                {[
+                  { ok: passwordValidation.checks.minLength, label: '8+ characters' },
+                  { ok: passwordValidation.checks.hasUpper, label: 'Uppercase (A-Z)' },
+                  { ok: passwordValidation.checks.hasLower, label: 'Lowercase (a-z)' },
+                  { ok: passwordValidation.checks.hasNumber, label: 'Number (0-9)' },
+                  { ok: passwordValidation.checks.hasSpecial, label: 'Special (!@#$)' },
+                  { ok: passwordValidation.checks.noSpaces, label: 'No spaces' }
+                ].map((item) => (
+                  <li key={item.label} className={`flex items-center gap-1 ${item.ok ? 'text-emerald-400' : 'text-chamber-muted'}`}>
+                    {item.ok ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0 opacity-60" />}
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="space-y-1">

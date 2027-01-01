@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { validatePassword } from '../utils/validation';
 import { Lock, ArrowLeft, AlertCircle, CheckCircle, Sparkles } from 'lucide-react';
 
 export default function ResetPasswordPage({ onNavigate }) {
@@ -15,13 +16,9 @@ export default function ResetPasswordPage({ onNavigate }) {
     clearError();
     setLocalError(null);
 
-    if (!password) {
-      setLocalError('Please enter a new password.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters.');
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      setLocalError(passwordCheck.error);
       return;
     }
 

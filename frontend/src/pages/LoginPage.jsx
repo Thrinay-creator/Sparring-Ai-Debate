@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n';
+import { validateEmail } from '../utils/validation';
 import { LogIn, ArrowLeft, AlertCircle, Sparkles, Mail, Lock } from 'lucide-react';
 
 export default function LoginPage({ onNavigate, onSuccess }) {
@@ -17,8 +18,9 @@ export default function LoginPage({ onNavigate, onSuccess }) {
     clearError();
     setLocalError(null);
 
-    if (!email.trim()) {
-      setLocalError('Please enter your email address.');
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setLocalError(emailCheck.error);
       return;
     }
     if (!password) {

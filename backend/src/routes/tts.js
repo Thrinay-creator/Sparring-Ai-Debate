@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { ttsRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
@@ -7,7 +8,7 @@ const router = Router();
  * Supports English, Telugu (te), and Hindi (hi).
  * Ensures zero API keys are exposed to the browser.
  */
-router.get('/tts', async (req, res) => {
+router.get('/tts', ttsRateLimiter, async (req, res) => {
   try {
     const rawText = req.query.text || '';
     const lang = (req.query.lang || 'en').toLowerCase().trim();

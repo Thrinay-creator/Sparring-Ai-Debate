@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { validateEmail } from '../utils/validation';
 import { Mail, ArrowLeft, AlertCircle, CheckCircle, Sparkles } from 'lucide-react';
 
 export default function ForgotPasswordPage({ onNavigate }) {
@@ -14,8 +15,9 @@ export default function ForgotPasswordPage({ onNavigate }) {
     clearError();
     setLocalError(null);
 
-    if (!email.trim() || !email.includes('@')) {
-      setLocalError('Please enter a valid email address.');
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      setLocalError(emailCheck.error);
       return;
     }
 
