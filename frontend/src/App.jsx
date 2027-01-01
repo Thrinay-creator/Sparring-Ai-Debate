@@ -131,9 +131,9 @@ export default function App() {
     theme.setTheme(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
-  const isDebatingActive = (stage === 'DEBATING' || stage === 'WAITING_FOR_AI');
-  const isFinishingActive = stage === 'FINISHING';
-  const isSummaryActive = stage === 'SUMMARY';
+  const isDebatingActive = (stage === 'DEBATING' || stage === 'WAITING_FOR_AI') && !!session;
+  const isFinishingActive = stage === 'FINISHING' && !!session;
+  const isSummaryActive = stage === 'SUMMARY' && !!session;
 
   return (
     <ErrorBoundary>
@@ -251,7 +251,7 @@ export default function App() {
         )}
 
         {/* Route: / (Default MotionSites-Inspired Landing Page) */}
-        {isLandingRoute && !isDebatingActive && !isFinishingActive && !isSummaryActive && (
+        {isLandingRoute && (
           <LandingPage
             onStartDebating={() => handleLaunchDebate()}
             onStartDebateWithTopic={(topic) => handleLaunchDebate(topic)}
@@ -265,7 +265,7 @@ export default function App() {
         )}
 
         {/* Route: 404 / Premise Not Found */}
-        {isNotFoundRoute && !isDebatingActive && !isFinishingActive && !isSummaryActive && (
+        {isNotFoundRoute && (
           <NotFoundPage
             onNavigate={navigate}
           />
