@@ -20,6 +20,7 @@ import { useTheme } from './hooks/useTheme';
 import { useRouter } from './hooks/useRouter';
 import { useLanguage } from './i18n';
 import { useAuth } from './context/AuthContext';
+import { checkHealth } from './services/api';
 
 export default function App() {
   const { language, t } = useLanguage();
@@ -97,6 +98,11 @@ export default function App() {
       });
     }
   }, [authLoading, user, isGuest, isSessionUnlocked, currentPath]);
+
+  // Pre-warm backend server on initial app load to reduce Render cold-start latency
+  useEffect(() => {
+    checkHealth();
+  }, []);
 
   // Prevent flash while verifying auth status
   if (authLoading) {

@@ -7,15 +7,59 @@
 const rawApiUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
 const API_BASE = rawApiUrl ? (rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`) : '/api';
 
-export async function sendDebateTurn(payload) {
+let cachedSessionToken = null;
+let cachedTokenExpiresAt = 0;
+
+async function getSessionToken(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedSessionToken && cachedTokenExpiresAt - now > 60_000) {
+    return cachedSessionToken;
+  }
+
   try {
-    const res = await fetch(`${API_BASE}/debate-turn`, {
+    const res = await fetch(`${API_BASE}/session-token`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.token) {
+      cachedSessionToken = data.token;
+      cachedTokenExpiresAt = data.expiresAt || (now + 14 * 60 * 1000);
+      return cachedSessionToken;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function postWithSessionToken(path, payload) {
+  let token = await getSessionToken();
+  let res = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'X-Sparring-Token': token } : {})
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (res.status === 401) {
+    token = await getSessionToken(true);
+    res = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { 'X-Sparring-Token': token } : {})
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload)
     });
+  }
+
+  return res;
+}
+
+export async function sendDebateTurn(payload) {
+  try {
+    const res = await postWithSessionToken('/debate-turn', payload);
 
     let data;
     try {
@@ -49,13 +93,7 @@ export async function sendDebateTurn(payload) {
 
 export async function generateFeedback(payload) {
   try {
-    const res = await fetch(`${API_BASE}/feedback`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
+    const res = await postWithSessionToken('/feedback', payload);
 
     let data;
     try {

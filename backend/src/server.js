@@ -45,7 +45,8 @@ app.use(cors({
     }
     return callback(new Error(`CORS policy does not allow access from ${origin}`));
   },
-  credentials: true
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'X-Sparring-Token']
 }));
 
 // Body parser with tight payload cap

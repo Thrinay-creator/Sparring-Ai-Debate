@@ -17,13 +17,13 @@ export const debateTurnRequestSchema = z.object({
   sessionId: z.string().min(1, 'Session ID is required').max(100, 'Session ID is too long'),
   topic: z.string().trim().min(5, 'Topic must be at least 5 characters').max(300, 'Topic cannot exceed 300 characters'),
   userStance: z.enum(['FOR', 'AGAINST'], {
-    errorMap: () => ({ message: 'userStance must be FOR or AGAINST' })
+    error: 'userStance must be FOR or AGAINST'
   }),
   aiStance: z.enum(['FOR', 'AGAINST'], {
-    errorMap: () => ({ message: 'aiStance must be FOR or AGAINST' })
+    error: 'aiStance must be FOR or AGAINST'
   }),
   difficulty: z.enum(['NEWBIE', 'SHARP', 'RUTHLESS'], {
-    errorMap: () => ({ message: 'difficulty must be NEWBIE, SHARP, or RUTHLESS' })
+    error: 'difficulty must be NEWBIE, SHARP, or RUTHLESS'
   }),
   round: z.number().int().min(1).max(6, 'Debate is limited to 6 rounds'),
   transcript: z.array(

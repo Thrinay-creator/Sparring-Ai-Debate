@@ -92,4 +92,34 @@ describe('Backend Security Hardening Tests', () => {
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
+
+  it('GET /api/session-token issues a signed token and verifySessionToken rejects missing/tampered tokens', async () => {
+    const tokenRes = await request(app).get('/api/session-token');
+    expect(tokenRes.status).toBe(200);
+    expect(typeof tokenRes.body.token).toBe('string');
+    expect(tokenRes.body.expiresAt).toBeGreaterThan(Date.now());
+
+    const missingRes = await request(app)
+      .post('/api/debate-turn')
+      .set('X-Enforce-Session-Token', 'true')
+      .send({});
+    expect(missingRes.status).toBe(401);
+    expect(missingRes.body.code).toBe('INVALID_SESSION_TOKEN');
+
+    const tamperedRes = await request(app)
+      .post('/api/feedback')
+      .set('X-Enforce-Session-Token', 'true')
+      .set('X-Sparring-Token', `${tokenRes.body.token}tampered`)
+      .send({});
+    expect(tamperedRes.status).toBe(401);
+
+    // Valid token passes session check and reaches Zod validation (400 for empty body)
+    const validRes = await request(app)
+      .post('/api/debate-turn')
+      .set('X-Enforce-Session-Token', 'true')
+      .set('X-Sparring-Token', tokenRes.body.token)
+      .send({});
+    expect(validRes.status).toBe(400);
+    expect(validRes.body.code).toBe('INVALID_REQUEST');
+  });
 });
